@@ -1,6 +1,6 @@
 // Prevajalnik: photo or screenshot → translation → Word.
 import { getKey, setKey, checkKey, translateImage } from './claude.js';
-import { loadScript, looksLikeKey, parseCode } from './activation.js';
+import { loadScript, parseCode } from './activation.js';
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on) => { $(id).hidden = !on; };
@@ -72,7 +72,7 @@ async function translate() {
   if (!getKey()) {
     run = null;
     show('busy', false);
-    return askKey(); // goes on by itself once the key is saved
+    return askActivation(); // goes on by itself once the code is scanned
   }
   show('busy', true);
   try {
@@ -86,7 +86,7 @@ async function translate() {
   } catch (e) {
     if (mine.signal.aborted) return;
     console.error(e);
-    if (e.code === 'auth') askKey('Ključ ne deluje (preklican ali napačen). Vpiši novega.');
+    if (e.code === 'auth') askActivation('Tvoja koda ne velja več. Prosi za novo in jo poskeniraj.');
     else fail(ERRORS[e.code] ?? 'Prevod ni uspel. Poskusi znova.', true);
   } finally {
     if (run === mine) { run = null; show('busy', false); }
@@ -221,36 +221,24 @@ $('word').addEventListener('click', async () => {
   }
 });
 
-// ---------- Activation: a QR code or a typed API key ----------
-function askKey(text = '') {
-  $('key').value = '';
+// ---------- Activation: the API key comes only from a scanned QR code ----------
+function askActivation(text = '') {
   $('key-msg').textContent = text;
   show('key-msg', Boolean(text));
   show('key-cancel', Boolean(getKey()));
   show('ok', false);
-  show('key-form', true);
+  show('activate', true);
 }
 /** Saves a checked key and carries on with an image that was waiting for it. */
-function activate(key, name = '') {
+function activate(key, name) {
   setKey(key);
-  $('key').value = '';
-  show('key-form', false);
+  show('activate', false);
   $('ok').textContent = `✓ Prevajalnik je aktiviran${name ? ` – ${name}` : ''}.`;
   show('ok', true);
   if (image && !blocks.length) translate();
 }
-$('gear').addEventListener('click', () => askKey());
-$('key-cancel').addEventListener('click', () => show('key-form', false));
-$('key-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const key = $('key').value.trim();
-  if (!looksLikeKey(key)) return askKey('To ni API ključ. Začne se s sk-ant-.');
-  $('key-save').disabled = true;
-  const works = await checkKey(key);
-  $('key-save').disabled = false;
-  if (works === false) return askKey('Ključ ne deluje (preklican ali napačen).');
-  activate(key);
-});
+$('gear').addEventListener('click', () => askActivation());
+$('key-cancel').addEventListener('click', () => show('activate', false));
 
 /** The QR text in the current camera picture, or ''. */
 function readQr() {
@@ -274,7 +262,7 @@ $('scan').addEventListener('click', async () => {
     live = await startLive(true);
   } catch (e) {
     console.error(e);
-    return askKey('Kamere ni mogoče odpreti. Dovoli jo v nastavitvah telefona ali vpiši ključ.');
+    return askActivation('Kamere ni mogoče odpreti. Dovoli jo v nastavitvah in poskusi znova.');
   }
   hint('Usmeri kamero v QR kodo.');
   let rejected = ''; // a code already found invalid is not checked again
@@ -306,5 +294,5 @@ $('lang').addEventListener('change', () => {
 $('again').addEventListener('click', translate);
 $('stop').addEventListener('click', () => { run?.abort(); fail('Prevajanje je ustavljeno.', true); });
 
-if (!getKey()) askKey();
+if (!getKey()) askActivation();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);

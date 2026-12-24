@@ -55,10 +55,8 @@ video{flex:1;min-height:0;width:100%;object-fit:contain}
 .card input{width:100%;min-height:52px;padding:0 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit}
 .card p{font-size:15px;color:var(--soft)}
 .card :is(#msg,#key-msg){color:var(--bad);font-weight:600}
-.row{display:flex;flex-wrap:wrap;gap:12px}
 .main{background:var(--band);color:#fff}
 .card a{color:inherit}
-#key-save{flex:1}
 #ok{font-weight:600}
 #qr{display:block;width:100%;max-width:380px;height:auto;margin:0 auto;border-radius:10px;image-rendering:pixelated}
 #hint{padding:16px 16px 0;text-align:center;font-weight:600}
