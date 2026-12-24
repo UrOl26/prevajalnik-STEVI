@@ -7,7 +7,7 @@ https://urol26.github.io/prevajalnik-STEVI/
 ## Uporaba
 
 1. Odpri povezavo na telefonu in jo dodaj na začetni zaslon (iPhone: Safari → Deli → Dodaj na začetni zaslon).
-2. Ob prvem zagonu poskeniraj QR kodo za aktivacijo (ključa ni mogoče vpisati ročno). Na iPhonu to naredi v aplikaciji na začetnem zaslonu, ker ne deli shrambe s Safarijem.
+2. Ob prvem zagonu poskeniraj QR kodo za aktivacijo ali vpiši Claude API ključ. Na iPhonu to naredi v aplikaciji na začetnem zaslonu, ker ne deli shrambe s Safarijem.
 3. Izberi jezik, tapni *Odpri kamero* ali *Naloži sliko*. Prevod se pokaže sam, *Izvozi v Word* ga shrani.
 
 Ključ je shranjen samo na napravi (`localStorage`), nikoli v kodi. Slika se pošlje storitvi Claude v prevod, aplikacija je ne shranjuje.
