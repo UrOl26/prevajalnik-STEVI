@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<title>Prevajalnik</title>
+<meta name="description" content="Slikaj besedilo, preberi prevod, shrani v Word.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Only this site's own files run here, and data can only be sent to the Claude API. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.anthropic.com; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2340d9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b2f9e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prevajalnik">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="in">
+<div class="top"><h1>Prevajalnik</h1>
+<button id="gear" type="button" aria-label="API ključ" title="API ključ"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.500 11.500 9-9M16 7l3 3M13.500 9.500l2 2"/></svg></button></div>
+<label for="lang">Prevedi v</label>
+<select id="lang"></select>
+<div class="pick">
+<button id="shoot" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5L9 3h6l1.500 3H20a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Odpri kamero</button>
+<button id="load" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Naloži sliko</button>
+</div>
+<p id="tip" hidden>Print screen lahko tudi prilepiš: Ctrl + V (na Macu Cmd + V).</p>
+<input id="cam-file" type="file" accept="image/*" capture="environment" hidden>
+<input id="any-file" type="file" accept="image/*" hidden>
+</div></header>
+<main><div class="in">
+<form id="key-form" hidden>
+<h2>API ključ</h2>
+<label for="key">Ključ za Claude (začne se s sk-ant-)</label>
+<input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
+<p id="key-msg" role="alert" hidden></p>
+<p>Vpišeš ga samo enkrat. Shrani se le na tej napravi in se pošilja samo storitvi Claude. Dobiš ga na <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>.</p>
+<div class="row"><button id="key-cancel" class="line" type="button">Prekliči</button><button id="key-save" type="submit">Shrani ključ</button></div>
+</form>
+<p id="empty">Slikaj besedilo ali naloži sliko. Prevod se pokaže tukaj.</p>
+<img id="photo" alt="Izbrana slika" hidden>
+<div id="busy" role="status" hidden><p><i></i>Prevajam … Lahko traja do minute.</p><button id="stop" class="line" type="button">Ustavi</button></div>
+<section id="out" hidden><h2>Prevod</h2><div id="sheet"></div><button id="word" type="button">Izvozi v Word</button></section>
+<p id="msg" role="alert" hidden></p>
+<button id="again" class="line" type="button" hidden>Poskusi znova</button>
+</div></main>
+<dialog id="live" aria-label="Kamera"><div><video id="video" playsinline muted></video><div class="bar"><button id="close" class="line" type="button">Prekliči</button><button id="snap" type="button" disabled>Slikaj</button></div></div></dialog>
+</body>
+</html>
