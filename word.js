@@ -1,18 +1,10 @@
 // Makes the Word file on this device. The library is large, so it loads only when it is needed.
 
-let ready;
-export function loadDocx() {
-  return (ready ??= new Promise((ok, no) => {
-    const s = document.createElement('script');
-    s.src = 'vendor/docx-9.5.1.js';
-    s.onload = () => ok(window.docx);
-    s.onerror = () => {
-      ready = null; // can be tried again
-      s.remove();
-      no(new Error('docx did not load'));
-    };
-    document.head.append(s);
-  }));
+import { loadScript } from './activation.js';
+
+export async function loadDocx() {
+  await loadScript('vendor/docx-9.5.1.js');
+  return window.docx;
 }
 
 export async function makeWord(blocks, language) {

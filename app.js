@@ -1,5 +1,6 @@
 // Prevajalnik: photo or screenshot → translation → Word.
 import { getKey, setKey, checkKey, translateImage } from './claude.js';
+import { loadScript, looksLikeKey, parseCode } from './activation.js';
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on) => { $(id).hidden = !on; };
@@ -67,6 +68,7 @@ async function translate() {
   render();
   fail('');
   show('empty', false);
+  show('ok', false);
   if (!getKey()) {
     run = null;
     show('busy', false);
@@ -145,19 +147,34 @@ function stopCamera() {
   $('video').srcObject = null;
   $('snap').disabled = true;
 }
+/** Shows the live camera, to take a photo or (`scan`) to read a QR code. Resolves with null if closed meanwhile. */
+async function startLive(scan) {
+  const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+  try {
+    const mine = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, ...size } });
+    stream = mine;
+    $('live').classList.toggle('scan', scan);
+    show('snap', !scan);
+    show('hint', scan);
+    $('live').showModal();
+    $('video').srcObject = mine;
+    await $('video').play();
+    if (stream !== mine) return null;
+    $('snap').disabled = false;
+    return mine;
+  } catch (e) {
+    if ($('live').open) $('live').close();
+    stopCamera();
+    throw e;
+  }
+}
 async function openCamera() {
   if (phone) return $('cam-file').click();
   fail('');
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } } });
-    $('live').showModal();
-    $('video').srcObject = stream;
-    await $('video').play();
-    $('snap').disabled = false;
+    await startLive(false);
   } catch (e) {
     console.error(e);
-    if ($('live').open) $('live').close();
-    stopCamera();
     fail(e.name === 'NotFoundError'
       ? 'Na tem računalniku ni kamere. Uporabi Naloži sliko.'
       : 'Kamere ni mogoče odpreti. Dovoli jo v brskalniku ali uporabi Naloži sliko.');
@@ -204,29 +221,82 @@ $('word').addEventListener('click', async () => {
   }
 });
 
-// ---------- API key ----------
+// ---------- Activation: a QR code or a typed API key ----------
 function askKey(text = '') {
   $('key').value = '';
   $('key-msg').textContent = text;
   show('key-msg', Boolean(text));
   show('key-cancel', Boolean(getKey()));
+  show('ok', false);
   show('key-form', true);
-  $('key').focus();
+}
+/** Saves a checked key and carries on with an image that was waiting for it. */
+function activate(key, name = '') {
+  setKey(key);
+  $('key').value = '';
+  show('key-form', false);
+  $('ok').textContent = `✓ Prevajalnik je aktiviran${name ? ` – ${name}` : ''}.`;
+  show('ok', true);
+  if (image && !blocks.length) translate();
 }
 $('gear').addEventListener('click', () => askKey());
 $('key-cancel').addEventListener('click', () => show('key-form', false));
 $('key-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const key = $('key').value.trim();
-  if (!/^sk-ant-[\w-]{20,}$/.test(key)) return askKey('To ni API ključ. Začne se s sk-ant-.');
+  if (!looksLikeKey(key)) return askKey('To ni API ključ. Začne se s sk-ant-.');
   $('key-save').disabled = true;
   const works = await checkKey(key);
   $('key-save').disabled = false;
   if (works === false) return askKey('Ključ ne deluje (preklican ali napačen).');
-  setKey(key);
-  $('key').value = '';
-  show('key-form', false);
-  if (image && !blocks.length) translate();
+  activate(key);
+});
+
+/** The QR text in the current camera picture, or ''. */
+function readQr() {
+  const v = $('video');
+  const k = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(v.videoWidth * k);
+  c.height = Math.round(v.videoHeight * k);
+  const x = c.getContext('2d');
+  x.drawImage(v, 0, 0, c.width, c.height);
+  const { data } = x.getImageData(0, 0, c.width, c.height);
+  return window.jsQR(data, c.width, c.height, { inversionAttempts: 'dontInvert' })?.data ?? '';
+}
+const hint = (text) => { if ($('hint').textContent !== text) $('hint').textContent = text; };
+
+$('scan').addEventListener('click', async () => {
+  show('key-msg', false);
+  let live;
+  try {
+    await loadScript('vendor/jsqr-1.4.0.js');
+    live = await startLive(true);
+  } catch (e) {
+    console.error(e);
+    return askKey('Kamere ni mogoče odpreti. Dovoli jo v nastavitvah telefona ali vpiši ključ.');
+  }
+  hint('Usmeri kamero v QR kodo.');
+  let rejected = ''; // a code already found invalid is not checked again
+  while (live && stream === live) {
+    const text = readQr();
+    if (text && text !== rejected) {
+      const found = parseCode(text);
+      if (!found) hint('To ni koda za aktivacijo Prevajalnika.');
+      else {
+        hint('Preverjam kodo …');
+        const works = await checkKey(found.key);
+        if (stream !== live) return; // closed meanwhile
+        if (works !== false) {
+          $('live').close();
+          return activate(found.key, found.name);
+        }
+        rejected = text;
+        hint('Ta koda ne velja več. Prosi za novo.');
+      }
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
 });
 
 $('lang').addEventListener('change', () => {

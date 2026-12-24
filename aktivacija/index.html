@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<title>Aktivacija Prevajalnika</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.anthropic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="module" src="aktivacija.js"></script>
+</head>
+<body>
+<header><div class="in"><h1>Aktivacija</h1></div></header>
+<main><div class="in">
+<form id="form" class="card" autocomplete="off">
+<p>Naredi QR kodo, ki jo oseba poskenira v Prevajalniku. Za vsako osebo uporabi svoj ključ.</p>
+<label for="name">Za koga (neobvezno)</label>
+<input id="name" type="text" maxlength="40" placeholder="npr. Ana">
+<label for="key">API ključ</label>
+<input id="key" type="password" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
+<p id="msg" role="alert" hidden></p>
+<button class="main" type="submit">Pokaži QR kodo</button>
+<p>Ključ ostane na tej napravi. Ne shrani se, pošlje se samo storitvi Claude, da se preveri, ali deluje.</p>
+</form>
+<section id="result" class="card" hidden>
+<h2 id="who"></h2>
+<canvas id="qr" role="img" aria-label="QR koda za aktivacijo"></canvas>
+<p id="check" role="status"></p>
+<p>Na telefonu osebe odpri Prevajalnik z začetnega zaslona, tapni <b>Poskeniraj QR kodo</b> in usmeri kamero sem. Koda vsebuje ključ, zato je ne fotografiraj in ne pošiljaj v skupine.</p>
+<button id="wipe" class="main" type="button">Zapri in pobriši</button>
+</section>
+</div></main>
+</body>
+</html>

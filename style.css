@@ -50,10 +50,16 @@ dialog>div{display:flex;flex-direction:column;height:100%}
 video{flex:1;min-height:0;width:100%;object-fit:contain}
 .bar{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:760px;margin:0 auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 #snap{background:var(--coral);color:#14172b}
-#key-form{display:grid;gap:14px;padding:20px;background:var(--sheet);border-radius:14px}
-#key-form h2,#key-form label{margin:0}
-#key-form input{width:100%;min-height:52px;padding:0 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit}
-#key-form p{font-size:15px;color:var(--soft)}
-#key-form #key-msg{color:var(--bad);font-weight:600}
+.card{display:grid;gap:14px;padding:20px;background:var(--sheet);border-radius:14px}
+.card h2,.card label{margin:0}
+.card input{width:100%;min-height:52px;padding:0 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit}
+.card p{font-size:15px;color:var(--soft)}
+.card :is(#msg,#key-msg){color:var(--bad);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:12px}
-#key-save{flex:1;background:var(--band);color:#fff}
+.main{background:var(--band);color:#fff}
+.card a{color:inherit}
+#key-save{flex:1}
+#ok{font-weight:600}
+#qr{display:block;width:100%;max-width:380px;height:auto;margin:0 auto;border-radius:10px;image-rendering:pixelated}
+#hint{padding:16px 16px 0;text-align:center;font-weight:600}
+.scan .bar{grid-template-columns:1fr}

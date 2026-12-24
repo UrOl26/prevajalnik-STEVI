@@ -2,7 +2,8 @@
 // Network first, so a new version is used right away; the saved copy is the fallback.
 const CACHE = 'prevajalnik-v1';
 const FILES = [
-  './', 'style.css', 'app.js', 'claude.js', 'word.js', 'vendor/docx-9.5.1.js', 'manifest.webmanifest',
+  './', 'style.css', 'app.js', 'claude.js', 'activation.js', 'word.js',
+  'vendor/docx-9.5.1.js', 'vendor/jsqr-1.4.0.js', 'manifest.webmanifest',
   'fonts/albert-sans-latin-wght-normal.woff2', 'fonts/albert-sans-latin-ext-wght-normal.woff2', 'icons/icon.svg',
 ];
 
