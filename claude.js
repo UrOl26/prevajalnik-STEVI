@@ -14,6 +14,9 @@ export function getKey() {
 export function setKey(key) {
   localStorage.setItem(KEY, key);
 }
+export function deleteKey() {
+  localStorage.removeItem(KEY);
+}
 
 const headers = (key) => ({
   'content-type': 'application/json',

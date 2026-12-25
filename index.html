@@ -21,7 +21,7 @@
 <body>
 <header><div class="in">
 <div class="top"><h1>Prevajalnik</h1>
-<button id="gear" type="button" aria-label="API ključ" title="API ključ"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.500 11.500 9-9M16 7l3 3M13.500 9.500l2 2"/></svg></button></div>
+<button id="gear" type="button" aria-label="Izbriši API ključ" title="Izbriši API ključ"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.500 11.500 9-9M16 7l3 3M13.500 9.500l2 2"/></svg></button></div>
 <label for="lang">Prevedi v</label>
 <select id="lang"></select>
 <div class="pick">
@@ -51,6 +51,11 @@
 <p id="msg" role="alert" hidden></p>
 <button id="again" class="line" type="button" hidden>Poskusi znova</button>
 </div></main>
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+<h2 id="confirm-title">Ali zares želite izbrisati API ključ?</h2>
+<p id="confirm-text">Za prevajanje bo treba znova poskenirati QR kodo ali vpisati ključ.</p>
+<div class="two"><button id="keep" class="line" type="button" autofocus>Prekliči</button><button id="delete" type="button">Dokončno izbriši</button></div>
+</dialog>
 <dialog id="live" aria-label="Kamera"><div><video id="video" playsinline muted></video><p id="hint" role="status" hidden></p><div class="bar"><button id="close" class="line" type="button">Prekliči</button><button id="snap" type="button" disabled>Slikaj</button></div></div></dialog>
 </body>
 </html>

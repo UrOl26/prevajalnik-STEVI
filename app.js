@@ -1,5 +1,5 @@
 // Prevajalnik: photo or screenshot → translation → Word.
-import { getKey, setKey, checkKey, translateImage } from './claude.js';
+import { getKey, setKey, deleteKey, checkKey, translateImage } from './claude.js';
 import { loadScript, looksLikeKey, parseCode } from './activation.js';
 
 const $ = (id) => document.getElementById(id);
@@ -239,7 +239,14 @@ function activate(key, name = '') {
   show('ok', true);
   if (image && !blocks.length) translate();
 }
-$('gear').addEventListener('click', () => askKey());
+// The key icon deletes the saved key, but only after the person confirms it.
+$('gear').addEventListener('click', () => (getKey() ? $('confirm').showModal() : askKey()));
+$('keep').addEventListener('click', () => $('confirm').close());
+$('delete').addEventListener('click', () => {
+  $('confirm').close();
+  deleteKey();
+  askKey();
+});
 $('key-cancel').addEventListener('click', () => show('key-form', false));
 $('key-form').addEventListener('submit', async (e) => {
   e.preventDefault();
